@@ -211,6 +211,26 @@ To prevent misclassifications or bad edits from cascading silently across agents
 
 ---
 
+## Searchable Metadata Summaries (Smart Summaries)
+
+Public vault notes carry a compact frontmatter metadata block so Seeker can answer topic and context queries without scanning every note body:
+
+```yaml
+summary: "One-line summary of what this note is about."
+topics: [topic-or-entity-1, topic-or-entity-2]
+related_areas: [Area or Project Name]
+```
+
+(Alongside the existing `type` and `tags` frontmatter fields.)
+
+### Rules
+
+1. **Public notes**: Scribe generates `summary`, `topics`, and `related_areas` when creating a new note; Librarian backfills missing summaries in batches for existing notes.
+2. **Private notes (strict privacy boundary)**: any note with `private: true` in frontmatter (or inside a folder marked private in `Meta/vault-structure.md`) MUST **never** receive an LLM-generated summary, and agents must never read its body to infer metadata. Its `summary` is written manually by the user or left blank.
+3. **Metadata-first search**: Seeker queries `summary`, `topics`, `related_areas`, `tags`, and `type` first, ranking metadata matches ahead of full-text body fallback. For private notes, Seeker matches only filename, `tags`, and any user-written `summary`.
+
+---
+
 ## Reference Files
 
 - **Agent registry**: `.platform/references/agents-registry.md` — the single source of truth for all agents

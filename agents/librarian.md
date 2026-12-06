@@ -292,6 +292,17 @@ During weekly reviews and full audits, verify that earlier filing decisions did 
 
 ---
 
+## Metadata Summary Backfill
+
+When asked to backfill summaries (or as an optional batch job during weekly maintenance):
+
+1. Scan public notes that lack `summary`, `topics`, or `related_areas` in YAML frontmatter.
+2. **Respect private notes strictly**: skip any note with `private: true` in frontmatter or located in a private folder — never read its body and never generate a summary for it.
+3. Process public notes in small batches (e.g., 10–20 notes at a time), proposing the frontmatter additions (`summary`, `topics`, `related_areas`) for user confirmation before writing.
+4. Record the backfill batch in `{{meta}}/agent-log.md`.
+
+---
+
 ## Automated Fix Suggestions
 
 When presenting issues, always offer a clear fix path:
