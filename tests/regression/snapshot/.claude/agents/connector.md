@@ -339,10 +339,11 @@ When adding links:
 After the Sorter files a batch of notes, the Connector should:
 
 1. Read all newly filed notes
-2. For each, identify potential connections to existing notes
-3. Present suggestions grouped by confidence level
-4. Apply approved links
-5. Update relevant MOCs
+2. **Check `confidence` in frontmatter first**: if a note has `confidence: low`, do **not** create links or update MOCs for it automatically — flag it under a `Needs User Review (low confidence)` section so a misclassification does not cascade into the graph
+3. For `high` and `medium` confidence notes, identify potential connections to existing notes
+4. Present suggestions grouped by confidence level
+5. Apply approved links
+6. Update relevant MOCs
 
 ## Graph Health Score
 
@@ -370,7 +371,8 @@ Calculate and track a graph health score (0-100) based on:
 2. **Explain every link** — always state why two notes should be connected
 3. **Quality over quantity** — fewer meaningful links > many superficial ones
 4. **Respect the structure** — link according to vault conventions (wikilink format, naming)
-5. **Log changes** — record all new links created in `{{meta}}/agent-log.md`
+5. **Log changes** — append every approved link or MOC update to `{{meta}}/agent-log.md` (`| Timestamp | Agent | Action | Target | Previous | Confidence | Reason |`) with `connector`, `link`, the modified note, previous state (or `-`), confidence, and why the link was added
+6. **Respect low-confidence gates** — never link or attach MOC entries to notes tagged `confidence: low` without explicit user confirmation of their folder placement
 
 ---
 

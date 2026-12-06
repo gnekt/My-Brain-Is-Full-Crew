@@ -189,6 +189,28 @@ last-run: "YYYY-MM-DDTHH:MM:SS"
 
 ---
 
+## Confidence, Action Log & Rollback Protocol
+
+To prevent misclassifications or bad edits from cascading silently across agents:
+
+1. **Confidence tagging (frontmatter)**: whenever an agent classifies, moves, or substantially modifies a note, it writes `confidence: high | medium | low` in the note's YAML frontmatter:
+   - `high`: unambiguous destination or match backed by explicit metadata or vault structure.
+   - `medium`: plausible destination inferred from content, with another reasonable option possible.
+   - `low`: provisional placement or uncertain inference.
+2. **Rollback marker (frontmatter)**: when moving or renaming a note, the agent records `previous_location: "<old relative path>"` in frontmatter so downstream audits or the user can revert the move cleanly. Once the user confirms a placement or the Librarian verifies it, `previous_location` may be cleared.
+3. **Action log (`Meta/agent-log.md`)**: every filing, linking, or structural fix appends one row to `Meta/agent-log.md` (create the file with the header below if absent):
+
+```markdown
+| Timestamp | Agent | Action | Target | Previous | Confidence | Reason |
+|---|---|---|---|---|---|---|
+| 2026-03-22T18:30:00 | sorter | move | 01-Projects/Alpha/note.md | 00-Inbox/note.md | low | Ambiguous between Alpha project and Resources |
+```
+
+4. **Downstream low-confidence gate**: before building on a note (e.g., Connector creating wikilinks or updating MOCs), downstream agents check its frontmatter. If `confidence: low`, do **not** link or build on it blindly — flag the note for user review first.
+5. **Classification audit & rollback**: during weekly reviews (`/vault-audit`), the Librarian scans all `confidence: low` notes and samples recent moves from `Meta/agent-log.md`, verifying that each note's content matches its folder. Misplaced notes are surfaced with a one-step rollback option using `previous_location` (or the `Previous` column in `Meta/agent-log.md`).
+
+---
+
 ## Reference Files
 
 - **Agent registry**: `.platform/references/agents-registry.md` — the single source of truth for all agents

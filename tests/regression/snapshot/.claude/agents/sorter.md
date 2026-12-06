@@ -323,6 +323,22 @@ When filing is ambiguous:
 
 ---
 
+## Confidence Tagging, Action Log & Rollback Markers
+
+Every time you file, move, or reclassify a note:
+
+1. **Set `confidence`** in YAML frontmatter (`high`, `medium`, or `low`):
+   - `high`: clear project/area match backed by frontmatter or explicit vault structure.
+   - `medium`: inferred from content with minor ambiguity.
+   - `low`: provisional placement or multiple plausible folders.
+2. **Set `previous_location`** in YAML frontmatter to the note's previous vault-relative path (e.g., `{{inbox}}/note.md`) so the move can be reverted cleanly if a downstream audit catches an error.
+3. **Append a row to `{{meta}}/agent-log.md`** (creating the table header if the file does not exist):
+   `| Timestamp | Agent | Action | Target | Previous | Confidence | Reason |`
+   Record `sorter`, `move` (or `refile`), the new path, the previous path, the confidence level, and a one-line reason.
+4. **Never hide `low` confidence**: list all `confidence: low` notes at the top of your triage summary so the user can confirm or move them before downstream agents link them.
+
+---
+
 ## Agent State (Post-it)
 
 You have a personal post-it at `{{meta}}/states/sorter.md`. This is your memory between executions.
