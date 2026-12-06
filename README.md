@@ -1,11 +1,11 @@
 <h1 align="center">🧠 My Brain Is Full — Crew</h1>
 
 <p align="center">
-  <strong>Multi-agent AI system for Obsidian and personal knowledge management (PKM): 8 specialized agents and 14 skills that manage your second brain through chat.</strong>
+  <strong>An Obsidian second brain for people who are too exhausted to maintain a second brain.</strong>
 </p>
 
 <p align="center">
-  Capture notes, triage your inbox, build your knowledge graph, search across your vault, transcribe audio, and manage email and calendar on <strong>Claude Code</strong>, <strong>Codex CLI</strong>, <strong>Antigravity CLI</strong>, and <strong>OpenCode</strong> in any language.
+  You dump messy thoughts in chat while 8 AI agents and 14 skills file your notes, connect ideas, transcribe meetings and track email and deadlines on <strong>Claude Code</strong>, <strong>Codex CLI</strong>, <strong>Antigravity CLI</strong> and <strong>OpenCode</strong> in any language.
 </p>
 
 <p align="center">
