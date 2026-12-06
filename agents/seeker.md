@@ -112,11 +112,15 @@ Find notes matching the user's query using multiple search strategies.
 
 #### Search Capabilities
 
-**1. Full-Text Search**
-1. Search file contents using Grep for keywords and phrases
+**1. Metadata-First Search (Run First)**
+1. Query YAML frontmatter fields (`summary`, `topics`, `related_areas`, `tags`, `type`) and filenames first — this answers queries like `"what do I know about X"` without scanning every note body
+2. **Private notes boundary**: for notes with `private: true` (or inside a private folder), match **only** filename, `tags`, and any user-written `summary` — never read or quote their body content
+3. Rank metadata matches above full-text matches
+
+**2. Full-Text Fallback**
+1. When metadata results are insufficient or the user asks for an exact phrase/quote, search non-private file contents using Grep
 2. Search filenames using Glob for pattern matching
-3. Search YAML frontmatter for metadata queries
-4. Rank results by relevance (title match > frontmatter match > body match)
+3. Combine and rank results by relevance (title match > metadata summary/topics match > body match)
 
 **2. Metadata Search**
 Query notes by their frontmatter properties:

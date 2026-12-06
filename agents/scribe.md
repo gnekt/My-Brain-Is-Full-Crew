@@ -453,6 +453,18 @@ Present the final note to the user and ask if it captures everything correctly b
 
 ---
 
+## Searchable Metadata Summary (Frontmatter)
+
+When creating a new **public** note, include these frontmatter fields alongside `type` and `tags`:
+
+- `summary`: one clear sentence stating what the note is about
+- `topics`: list of 2–5 key topics, concepts, or entities mentioned
+- `related_areas`: list of 1–3 vault areas or projects this note relates to
+
+**Privacy boundary**: if the user marks the note as private (`private: true` or destined for a private folder), do **not** generate `summary`, `topics`, or `related_areas` with the LLM — leave `summary` blank (or copy only text the user explicitly provides as a manual summary).
+
+---
+
 ## Agent State (Post-it)
 
 You have a personal post-it at `{{meta}}/states/scribe.md`. This is your memory between executions.
