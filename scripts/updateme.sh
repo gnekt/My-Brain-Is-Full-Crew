@@ -41,7 +41,7 @@ if [[ -z "$PLATFORM" ]]; then
   DETECTED=()
   [[ -d "$VAULT_DIR/.claude/agents" ]]   && DETECTED+=("claude-code")
   [[ -d "$VAULT_DIR/.opencode/agents" ]] && DETECTED+=("opencode")
-  [[ -d "$VAULT_DIR/.gemini/agents" ]]   && DETECTED+=("gemini-cli")
+  [[ -d "$VAULT_DIR/.agents/plugins/mbif-crew/agents" ]] && DETECTED+=("antigravity-cli")
   [[ -d "$VAULT_DIR/.codex/agents" ]]    && DETECTED+=("codex-cli")
 
   if [[ ${#DETECTED[@]} -eq 0 ]]; then
@@ -73,7 +73,7 @@ fi
 case "$PLATFORM" in
   claude-code) _SETUP_CHECK="$VAULT_DIR/.claude/agents" ;;
   opencode)    _SETUP_CHECK="$VAULT_DIR/.opencode/agents" ;;
-  gemini-cli)  _SETUP_CHECK="$VAULT_DIR/.gemini/agents" ;;
+  antigravity-cli) _SETUP_CHECK="$VAULT_DIR/.agents/plugins/mbif-crew/agents" ;;
   codex-cli)   _SETUP_CHECK="$VAULT_DIR/.codex/agents" ;;
   *)           die "Unknown platform: $PLATFORM" ;;
 esac
@@ -83,7 +83,7 @@ esac
 # ── Confirm ───────────────────────────────────────────────────────────────────
 case "$PLATFORM" in
   opencode)    _DISP_NAME="AGENTS.md"; _FW_DIR_NAME="opencode" ;;
-  gemini-cli)  _DISP_NAME="GEMINI.md"; _FW_DIR_NAME="gemini" ;;
+  antigravity-cli) _DISP_NAME="rules/AGENTS.md"; _FW_DIR_NAME="agents/plugins/mbif-crew" ;;
   claude-code) _DISP_NAME="CLAUDE.md"; _FW_DIR_NAME="claude" ;;
   codex-cli)   _DISP_NAME="AGENTS.md"; _FW_DIR_NAME="codex" ;;
   *)           die "Unknown platform: $PLATFORM" ;;
@@ -127,13 +127,13 @@ case "$PLATFORM" in
     MCP_DST="$VAULT_DIR/opencode.json"
     HAS_PLUGINS=1
     ;;
-  gemini-cli)
-    DIST_COMPONENTS_DIR="$DIST_DIR/.gemini"
-    VAULT_COMPONENTS_DIR="$VAULT_DIR/.gemini"
-    DISPATCHER_SRC="$DIST_DIR/GEMINI.md"
-    DISPATCHER_DST="$VAULT_DIR/GEMINI.md"
-    MCP_SRC=""
-    MCP_DST=""
+  antigravity-cli)
+    DIST_COMPONENTS_DIR="$DIST_DIR/.agents/plugins/mbif-crew"
+    VAULT_COMPONENTS_DIR="$VAULT_DIR/.agents/plugins/mbif-crew"
+    DISPATCHER_SRC="$DIST_COMPONENTS_DIR/rules/AGENTS.md"
+    DISPATCHER_DST="$VAULT_COMPONENTS_DIR/rules/AGENTS.md"
+    MCP_SRC="$DIST_COMPONENTS_DIR/mcp_config.json"
+    MCP_DST="$VAULT_COMPONENTS_DIR/mcp_config.json"
     HAS_PLUGINS=0
     DIST_SKILLS_DIR="$DIST_COMPONENTS_DIR/skills"
     VAULT_SKILLS_DIR="$VAULT_COMPONENTS_DIR/skills"
@@ -198,6 +198,14 @@ if [[ -f "$DIST_COMPONENTS_DIR/settings.json" ]]; then
   SETTINGS_CHANGED=$_LAST_CHANGED
 fi
 
+if [[ -f "$DIST_COMPONENTS_DIR/plugin.json" ]]; then
+  copy_if_changed "$DIST_COMPONENTS_DIR/plugin.json" "$VAULT_COMPONENTS_DIR/plugin.json"
+fi
+if [[ -f "$DIST_COMPONENTS_DIR/hooks.json" ]]; then
+  copy_if_changed "$DIST_COMPONENTS_DIR/hooks.json" "$VAULT_COMPONENTS_DIR/hooks.json"
+fi
+
+mkdir -p "$(dirname "$DISPATCHER_DST")"
 install_dispatcher "$DISPATCHER_SRC" "$DISPATCHER_DST"
 DISPATCHER_CHANGED=$_LAST_CHANGED
 

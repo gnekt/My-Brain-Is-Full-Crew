@@ -20,11 +20,11 @@ test_platform_build_matrix_produces_expected_dispatchers_and_roots() {
   # Format: "<dispatcher>|<agent_file>|<config_file>"
   declare -A EXPECTED
   EXPECTED["claude-code"]="dist/claude-code/CLAUDE.md|dist/claude-code/.claude/agents/architect.md|dist/claude-code/.mcp.json"
-  EXPECTED["gemini-cli"]="dist/gemini-cli/GEMINI.md|dist/gemini-cli/.gemini/agents/architect.md|dist/gemini-cli/.gemini/settings.json"
+  EXPECTED["antigravity-cli"]="dist/antigravity-cli/.agents/plugins/mbif-crew/rules/AGENTS.md|dist/antigravity-cli/.agents/plugins/mbif-crew/agents/architect.md|dist/antigravity-cli/.agents/plugins/mbif-crew/plugin.json"
   EXPECTED["opencode"]="dist/opencode/AGENTS.md|dist/opencode/.opencode/agents/architect.md|dist/opencode/opencode.json"
   EXPECTED["codex-cli"]="dist/codex-cli/AGENTS.md|dist/codex-cli/.codex/agents/architect.toml|dist/codex-cli/.codex/config.toml"
 
-  for platform in claude-code gemini-cli opencode codex-cli; do
+  for platform in claude-code antigravity-cli opencode codex-cli; do
     if ! bash "$ROOT/scripts/build.sh" --platform "$platform" >/dev/null 2>&1; then
       echo "FAIL: build failed for platform: $platform"
       result=1
