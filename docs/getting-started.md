@@ -7,11 +7,10 @@ A step-by-step guide for setting up your AI-powered vault. No technical backgrou
 ## What you need before starting
 
 ### Required
-- **Obsidian**: A free note-taking app. Download it at [obsidian.md](https://obsidian.md)
+- **A notes folder (Obsidian vault or plain Markdown folder)**: Any directory of `.md` files works. [Obsidian](https://obsidian.md) is optional — if you prefer plain Markdown files with any editor, skip Step 1 and point the installer at an empty or existing folder.
 - **An agent platform**: one of [Claude Code](https://claude.ai/code) (Pro/Max/Team), [Antigravity CLI](https://antigravity.google) (`agy`), [OpenCode](https://opencode.ai), or [Codex CLI](https://openai.com/codex) (`npm i -g @openai/codex`).
 
   > **Windows + Codex CLI:** Codex CLI's Windows support is experimental. If you plan to use Codex CLI on Windows, run it inside WSL (Windows Subsystem for Linux) for the best experience.
-- **An Obsidian vault**: This is just a folder on your computer where Obsidian stores your notes. If you don't have one yet, Obsidian will create one for you when you first open it.
 - **Git**: A tool to download the project. On Mac, the terminal will prompt you to install it automatically the first time you use it. On Windows, download it from [git-scm.com](https://git-scm.com).
 
 ### Optional (but recommended)
@@ -21,7 +20,11 @@ A step-by-step guide for setting up your AI-powered vault. No technical backgrou
 
 ---
 
-## Step 1: Install Obsidian
+## Step 1: Prepare your vault folder (Obsidian optional)
+
+If you use **plain Markdown without Obsidian**, simply create an empty folder (or use your existing notes directory) and jump straight to **Step 2**.
+
+If you want to use **Obsidian**:
 
 1. Go to [obsidian.md](https://obsidian.md) and download the app for your system (Mac, Windows, or Linux)
 2. Open Obsidian
