@@ -1,12 +1,11 @@
 <h1 align="center">🧠 My Brain Is Full — Crew</h1>
 
 <p align="center">
-  <strong>A team of 8+ AI agents and 14 specialized skills that manage your Obsidian vault<br>so your brain doesn't have to.</strong>
+  <strong>Multi-agent AI system for Obsidian and personal knowledge management (PKM): 8 specialized agents and 14 skills that manage your second brain through chat.</strong>
 </p>
 
 <p align="center">
-  You talk. They organize, file, connect, search, transcribe, and triage your email.<br>
-  In any language. On the platform you already use.
+  Capture notes, triage your inbox, build your knowledge graph, search across your vault, transcribe audio, and manage email and calendar on <strong>Claude Code</strong>, <strong>Codex CLI</strong>, <strong>Antigravity CLI</strong>, and <strong>OpenCode</strong> in any language.
 </p>
 
 <p align="center">
@@ -17,7 +16,7 @@
 </p>
 
 <p align="center">
-  <em>One codebase. Four platforms. Same crew.</em>
+  <a href="#quick-start">Quick Start</a> · <a href="#the-crew">The Crew</a> · <a href="#skills">Skills</a> · <a href="#reliability-and-vault-adaptability">Capabilities</a> · <a href="#multi-platform-support">Platforms</a> · <a href="#required-integrations">MCP & Integrations</a> · <a href="#contributing-seriously-please-help">Contribute</a>
 </p>
 
 <p align="center">
@@ -145,6 +144,17 @@ The dispatcher automatically routes your message to the right skill or agent. Yo
 | `/tag-garden` | Tag analysis and cleanup | Librarian |
 | `/inbox-triage` | Process and route inbox notes | Sorter |
 | `/contact-sync` | Sync contacts to Apple Contacts (search, create, update) | Postman |
+
+---
+
+## Reliability and vault adaptability
+
+Recent updates focus on running the Crew safely on real, established Obsidian vaults across all four agent platforms.
+
+- **Vault path tokenization**: every agent and skill reads folder locations from `Meta/vault-map.md` instead of assuming fixed PARA folder names. Existing vaults keep their own directory layout without renaming anything (see [docs/vault-mapping.md](docs/vault-mapping.md)).
+- **Cascading-error detection and rollback**: Sorter tags moved notes with `confidence` (`high`, `medium` or `low`) and `previous_location` in YAML frontmatter and appends every action to `Meta/agent-log.md`. Connector skips auto-linking notes marked `confidence: low` until you confirm them. Librarian audits recent moves during weekly reviews with a direct rollback path.
+- **Searchable frontmatter summaries**: Scribe generates `summary`, `topics` and `related_areas` fields for new public notes. Librarian can backfill existing notes in batches while Seeker queries that metadata layer before falling back to full-text grep. Notes marked `private: true` (or inside private folders) never receive LLM-generated summaries and are matched only by filename, tags and manual summaries.
+- **Automated skill and adapter tests**: `bash tests/run.sh` validates all four platform adapters (`claude-code`, `antigravity-cli`, `opencode` and `codex-cli`), Claude snapshot parity and deterministic multilingual trigger evaluations across all 14 skills in `tests/evals/`.
 
 ---
 
@@ -477,7 +487,13 @@ My-Brain-Is-Full-Crew/               ← cloned inside your vault
 │   ├── lib.sh                         Shared parsing and rewrite helpers
 │   ├── claude-code/                   Claude Code adapter
 │   ├── antigravity-cli/               Antigravity CLI workspace plugin adapter
+│   ├── codex-cli/                     Codex CLI adapter
 │   └── opencode/                      OpenCode adapter
+├── tests/                           Adapter, install, regression, and skill eval suites
+│   ├── adapters/                      Unit tests for all four adapters
+│   ├── evals/                         Deterministic and live skill trigger evals
+│   ├── regression/                    Claude Code snapshot regression suite
+│   └── scripts/                       Installer and four-platform parity tests
 ├── mcp/servers.yaml                 MCP server definitions (source of truth)
 ├── LICENSE
 ├── README.md                        You are here
@@ -537,8 +553,7 @@ If you want to:
 ...PRs, issues, and honest feedback are all welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### TO DO
-- [ ] Update the installer to auto-install the orchestra scripts (currently a manual copy-paste step)
-- [ ] Completely decouple the installer from the platform (currently has some platform-specific logic that could be moved to the adapters or to some kind of config file)
+- [ ] Completely decouple the installer from platform-specific logic (move remaining install metadata into each adapter)
 
 ---
 
