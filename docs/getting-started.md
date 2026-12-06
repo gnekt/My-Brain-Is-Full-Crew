@@ -8,7 +8,7 @@ A step-by-step guide for setting up your AI-powered vault. No technical backgrou
 
 ### Required
 - **Obsidian**: A free note-taking app. Download it at [obsidian.md](https://obsidian.md)
-- **An agent platform**: one of [Claude Code](https://claude.ai/code) (Pro/Max/Team), [Gemini CLI](https://github.com/google-gemini/gemini-cli), [OpenCode](https://opencode.ai), or [Codex CLI](https://openai.com/codex) (`npm i -g @openai/codex`).
+- **An agent platform**: one of [Claude Code](https://claude.ai/code) (Pro/Max/Team), [Antigravity CLI](https://antigravity.google) (`agy`), [OpenCode](https://opencode.ai), or [Codex CLI](https://openai.com/codex) (`npm i -g @openai/codex`).
 
   > **Windows + Codex CLI:** Codex CLI's Windows support is experimental. If you plan to use Codex CLI on Windows, run it inside WSL (Windows Subsystem for Linux) for the best experience.
 - **An Obsidian vault**: This is just a folder on your computer where Obsidian stores your notes. If you don't have one yet, Obsidian will create one for you when you first open it.
@@ -66,7 +66,7 @@ Install one of the following:
 | Platform | Install | Subscription |
 |----------|---------|-------------|
 | **Claude Code** | [claude.ai/code](https://claude.ai/code) | Claude Pro, Max, or Team |
-| **Gemini CLI** | [github.com/google-gemini/gemini-cli](https://github.com/google-gemini/gemini-cli) | Google account |
+| **Antigravity CLI** | [antigravity.google](https://antigravity.google) | Google account |
 | **OpenCode** | [opencode.ai](https://opencode.ai) | Varies by provider |
 | **Codex CLI** | `npm i -g @openai/codex` | OpenAI account |
 
@@ -98,19 +98,19 @@ bash scripts/launchme.sh
 ```
 
 The script will ask a couple of questions:
-1. **Which platform?** Select your agent platform (Claude Code, Gemini CLI, OpenCode, or Codex CLI)
+1. **Which platform?** Select your agent platform (Claude Code, Antigravity CLI, OpenCode, or Codex CLI)
 2. **Is this your vault folder?** Confirm or enter the correct path
 
 When it's done, your vault will look like this (paths vary by platform):
 
 ```
 your-vault/
-├── .<platform>/         ← .claude/, .gemini/, .opencode/
+├── .<platform>/         ← .claude/, .agents/plugins/mbif-crew/, .opencode/
 │   ├── agents/          ← 8 lightweight crew agents
 │   ├── skills/          ← 14 specialized skills for complex flows
 │   ├── hooks/           ← file protection and validation
 │   └── references/      ← shared docs the agents read
-├── CLAUDE.md / GEMINI.md / AGENTS.md  ← dispatcher (varies by platform)
+├── CLAUDE.md / AGENTS.md  ← dispatcher (varies by platform)
 ├── My-Brain-Is-Full-Crew/  ← the repo (for future updates)
 └── ... your Obsidian notes
 ```
@@ -136,13 +136,13 @@ your-vault/
 
 ## Step 4: Connect your vault
 
-1. Open your agent platform (Claude Code, Gemini CLI, OpenCode, or Codex CLI)
+1. Open your agent platform (Claude Code, Antigravity CLI, OpenCode, or Codex CLI)
 2. Open it **inside your Obsidian vault folder**. This is important: the platform needs to be in your vault to read and write your notes.
 
 If you're using a CLI tool:
 ```bash
 cd /path/to/your-vault
-claude          # or: gemini, opencode, codex
+claude          # or: agy, opencode, codex
 ```
 
 For Codex CLI, you can also use the `-C` flag to point directly at your vault:

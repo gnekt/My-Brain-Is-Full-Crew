@@ -101,7 +101,7 @@ fi
 EXISTING=0
 [[ -d "$VAULT_DIR/.claude" ]]    && EXISTING=1
 [[ -d "$VAULT_DIR/.opencode" ]]  && EXISTING=1
-[[ -d "$VAULT_DIR/.gemini" ]]    && EXISTING=1
+[[ -d "$VAULT_DIR/.agents/plugins/mbif-crew" ]] && EXISTING=1
 [[ -d "$VAULT_DIR/.codex" ]]     && EXISTING=1
 [[ -f "$VAULT_DIR/CLAUDE.md" ]]  && EXISTING=1
 [[ -f "$VAULT_DIR/AGENTS.md" ]]  && EXISTING=1
@@ -111,7 +111,7 @@ if [[ $EXISTING -eq 1 ]]; then
   warn "An existing installation was detected:"
   [[ -d "$VAULT_DIR/.claude" ]]   && warn "  .claude/ directory exists"
   [[ -d "$VAULT_DIR/.opencode" ]] && warn "  .opencode/ directory exists"
-  [[ -d "$VAULT_DIR/.gemini" ]]   && warn "  .gemini/ directory exists"
+  [[ -d "$VAULT_DIR/.agents/plugins/mbif-crew" ]] && warn "  .agents/plugins/mbif-crew/ directory exists"
   [[ -d "$VAULT_DIR/.codex" ]]    && warn "  .codex/ directory exists"
   [[ -f "$VAULT_DIR/CLAUDE.md" ]] && warn "  CLAUDE.md exists"
   [[ -f "$VAULT_DIR/AGENTS.md" ]] && warn "  AGENTS.md exists"
@@ -156,13 +156,13 @@ case "$PLATFORM" in
     MCP_DST="$VAULT_DIR/opencode.json"
     HAS_PLUGINS=1
     ;;
-  gemini-cli)
-    DIST_COMPONENTS_DIR="$DIST_DIR/.gemini"
-    VAULT_COMPONENTS_DIR="$VAULT_DIR/.gemini"
-    DISPATCHER_SRC="$DIST_DIR/GEMINI.md"
-    DISPATCHER_DST="$VAULT_DIR/GEMINI.md"
-    MCP_SRC=""
-    MCP_DST=""
+  antigravity-cli)
+    DIST_COMPONENTS_DIR="$DIST_DIR/.agents/plugins/mbif-crew"
+    VAULT_COMPONENTS_DIR="$VAULT_DIR/.agents/plugins/mbif-crew"
+    DISPATCHER_SRC="$DIST_COMPONENTS_DIR/rules/AGENTS.md"
+    DISPATCHER_DST="$VAULT_COMPONENTS_DIR/rules/AGENTS.md"
+    MCP_SRC="$DIST_COMPONENTS_DIR/mcp_config.json"
+    MCP_DST="$VAULT_COMPONENTS_DIR/mcp_config.json"
     HAS_PLUGINS=0
     DIST_SKILLS_DIR="$DIST_COMPONENTS_DIR/skills"
     VAULT_SKILLS_DIR="$VAULT_COMPONENTS_DIR/skills"
@@ -263,11 +263,19 @@ if [[ $HAS_PLUGINS -eq 1 && -d "$DIST_COMPONENTS_DIR/plugins" ]]; then
   success "Plugins: $PLUGIN_COUNT installed/updated"
 fi
 
-# settings.json only exists for claude-code (hook config lives in the JS plugin on opencode)
+# settings.json only exists for claude-code (hook config lives in the JS plugin on opencode,
+# and in plugin.json + hooks.json on antigravity-cli)
 if [[ -f "$DIST_COMPONENTS_DIR/settings.json" ]]; then
   install_settings "$DIST_COMPONENTS_DIR/settings.json" "$VAULT_COMPONENTS_DIR"
 fi
+if [[ -f "$DIST_COMPONENTS_DIR/plugin.json" ]]; then
+  copy_if_changed "$DIST_COMPONENTS_DIR/plugin.json" "$VAULT_COMPONENTS_DIR/plugin.json"
+fi
+if [[ -f "$DIST_COMPONENTS_DIR/hooks.json" ]]; then
+  copy_if_changed "$DIST_COMPONENTS_DIR/hooks.json" "$VAULT_COMPONENTS_DIR/hooks.json"
+fi
 
+mkdir -p "$(dirname "$DISPATCHER_DST")"
 install_dispatcher "$DISPATCHER_SRC" "$DISPATCHER_DST"
 
 # ── MCP / opencode.json ───────────────────────────────────────────────────────
@@ -326,7 +334,7 @@ echo -e "   ${BOLD}Next steps:${NC}"
 case "$PLATFORM" in
   claude-code) echo -e "   1. Open Claude Code in your vault folder" ;;
   opencode)    echo -e "   1. Open OpenCode in your vault folder" ;;
-  gemini-cli)  echo -e "   1. Open Gemini CLI in your vault folder" ;;
+  antigravity-cli) echo -e "   1. Open Antigravity CLI in your vault folder (run: agy)" ;;
   codex-cli)   echo -e "   1. Open Codex CLI in your vault folder (run: codex)" ;;
   *)           echo -e "   1. Open your agent platform in your vault folder" ;;
 esac

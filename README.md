@@ -11,7 +11,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Claude_Code-555555?style=for-the-badge" alt="Claude Code" />
-  <img src="https://img.shields.io/badge/Gemini_CLI-555555?style=for-the-badge" alt="Gemini CLI" />
+  <img src="https://img.shields.io/badge/Antigravity_CLI-555555?style=for-the-badge" alt="Antigravity CLI" />
   <img src="https://img.shields.io/badge/OpenCode-555555?style=for-the-badge" alt="OpenCode" />
   <img src="https://img.shields.io/badge/Codex_CLI-555555?style=for-the-badge" alt="Codex CLI" />
 </p>
@@ -252,7 +252,7 @@ The Crew works on multiple agent platforms. The installer builds from a single s
 | Platform | Install command | Config dir | Dispatcher |
 |----------|----------------|------------|------------|
 | **Claude Code** (CLI & Desktop) | `bash scripts/launchme.sh --platform claude-code` | `.claude/` | `CLAUDE.md` |
-| **Gemini CLI** | `bash scripts/launchme.sh --platform gemini-cli` | `.gemini/` | `GEMINI.md` |
+| **Antigravity CLI** | `bash scripts/launchme.sh --platform antigravity-cli` | `.agents/plugins/mbif-crew/` | `rules/AGENTS.md` |
 | **OpenCode** | `bash scripts/launchme.sh --platform opencode` | `.opencode/` | `AGENTS.md` |
 | **Codex CLI** | `bash scripts/launchme.sh --platform codex-cli` | `.codex/ + .agents/` | `AGENTS.md` |
 
@@ -384,7 +384,7 @@ The `/contact-sync` skill syncs contacts to Apple Contacts on macOS. It requires
 
 - **[@griches/apple-contacts-mcp](https://www.npmjs.com/package/@griches/apple-contacts-mcp)** — an MCP server that provides full CRUD access to Apple Contacts (search, create, update, delete contacts and groups).
 
-**Claude Code / Gemini CLI / OpenCode** — add it to your `.mcp.json` inside the `mcpServers` object:
+**Claude Code / Antigravity CLI / OpenCode** — add it to your `.mcp.json` (or `mcp_config.json` on Antigravity) inside the `mcpServers` object:
 
 ```json
 {
@@ -476,7 +476,7 @@ My-Brain-Is-Full-Crew/               ← cloned inside your vault
 ├── adapters/                        Platform adapters (build system)
 │   ├── lib.sh                         Shared parsing and rewrite helpers
 │   ├── claude-code/                   Claude Code adapter
-│   ├── gemini-cli/                    Gemini CLI adapter
+│   ├── antigravity-cli/               Antigravity CLI workspace plugin adapter
 │   └── opencode/                      OpenCode adapter
 ├── mcp/servers.yaml                 MCP server definitions (source of truth)
 ├── LICENSE
@@ -488,7 +488,7 @@ After running `launchme.sh`, your vault looks like (paths vary by platform):
 
 ```
 your-vault/
-├── .<platform>/              ← .claude/, .gemini/, .opencode/, etc.
+├── .<platform>/              ← .claude/, .agents/plugins/mbif-crew/, .opencode/, etc.
 │   ├── agents/               ← lightweight reactive agents
 │   ├── skills/               ← specialized multi-step skills
 │   ├── hooks/                ← file protection and validation hooks
@@ -496,7 +496,7 @@ your-vault/
 ├── Meta/
 │   ├── vault-map.md          ← maps folder roles to your actual paths (created during onboarding)
 │   └── scripts/              ← orchestra scripts (permission-free agent commands)
-├── CLAUDE.md / GEMINI.md / AGENTS.md / ...  ← dispatcher (platform-specific name)
+├── CLAUDE.md / AGENTS.md / ...  ← dispatcher (platform-specific path)
 ├── My-Brain-Is-Full-Crew/    ← the repo (for updates)
 └── ... your Obsidian notes
 ```
