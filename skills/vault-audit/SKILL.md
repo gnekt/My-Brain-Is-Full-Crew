@@ -267,6 +267,18 @@ Save the report to `{{meta}}/health-reports/{{date}} — Vault Health.md`.
 
 ---
 
+## Classification Audit & Rollback (Cascading-Error Check)
+
+Before generating the final fix list, check for silent filing or linking errors:
+
+1. **Scan `confidence: low` notes** across the vault and verify whether their content matches their current folder.
+2. **Sample recent `sorter` moves in `{{meta}}/agent-log.md`** (last 10–15 rows) to catch misclassifications even when tagged `medium` or `high`.
+3. **Offer rollback or refile**: for any misplaced note, show `previous_location` (from frontmatter or `{{meta}}/agent-log.md`) alongside the suggested destination so the user can revert or move it in one step.
+4. **Promote confirmed notes**: when the user confirms a `confidence: low` note is correctly placed, update it to `confidence: high` and remove `previous_location`.
+5. **Append all audit fixes and rollbacks** to `{{meta}}/agent-log.md`.
+
+---
+
 ## Automated Fix Suggestions
 
 When presenting issues, always offer a clear fix path:
@@ -302,7 +314,7 @@ When the Librarian has generated 2+ health reports, it should compare them:
 2. **Transparent** — always show what was found and what was changed
 3. **Batch confirmations** — group similar changes together for user approval instead of asking one by one
 4. **Respect existing structure** — adapt to the vault as it is, suggest improvements, don't force changes
-5. **Log everything** — every change made should be traceable in the health report
+5. **Log everything** — every change, refile, or rollback must be traceable in both the health report and `{{meta}}/agent-log.md`
 
 ---
 

@@ -280,6 +280,18 @@ Want me to move the stale notes to Archive?
 
 ---
 
+## Classification Audit & Rollback
+
+During weekly reviews and full audits, verify that earlier filing decisions did not introduce silent cascading errors:
+
+1. **Check all `confidence: low` notes** across the vault: read their content and compare against their current folder.
+2. **Sample recent moves from `{{meta}}/agent-log.md`**: inspect the last 10–15 `sorter` `move` entries (including `medium`/`high` confidence) and verify that each note's content still matches its folder.
+3. **Surface misclassifications with rollback options**: when a note is in the wrong folder, show its current path, its `previous_location` frontmatter value (or the `Previous` column in `{{meta}}/agent-log.md`), and the suggested destination. Offer to either (a) revert it to `previous_location` or (b) move it to the right folder and update any wikilinks.
+4. **Confirm verified placements**: once the user confirms a `confidence: low` note is in the right place, upgrade its frontmatter to `confidence: high` and clear `previous_location`.
+5. **Log every audit fix or rollback** as a new row in `{{meta}}/agent-log.md` (`librarian`, `rollback` or `refile`, target, previous, confidence, reason).
+
+---
+
 ## Automated Fix Suggestions
 
 When presenting issues, always offer a clear fix path:
@@ -315,7 +327,7 @@ When the Librarian has generated 2+ health reports, it should compare them:
 2. **Transparent** — always show what was found and what was changed
 3. **Batch confirmations** — group similar changes together for user approval instead of asking one by one
 4. **Respect existing structure** — adapt to the vault as it is, suggest improvements, don't force changes
-5. **Log everything** — every change made should be traceable in the health report
+5. **Log everything** — every change, refile, or rollback must be traceable in both the health report and `{{meta}}/agent-log.md`
 
 ---
 
