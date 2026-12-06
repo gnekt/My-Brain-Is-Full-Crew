@@ -178,11 +178,14 @@ adapter_translate_hooks() {
     sed -e "s/__HOOK_NAME__/$name/g" -e "s/__EVENT_NAME__/$event/g" "$template" > "$wrapper_file"
     chmod +x "$wrapper_file"
 
-    # Build the settings.json entry for this hook
+    # Build the settings.json entry for this hook.
+    # Use CLAUDE_PROJECT_DIR (with a fallback to .) and quote the path so hooks
+    # still resolve when Claude Code invokes a tool from a subdirectory or inside
+    # a vault path that contains spaces.
     local matcher=""
     [[ -n "$match_tool" ]] && matcher="$(cc_match_tool_to_matcher "$match_tool")"
     local entry; entry="$(jq -cn \
-      --arg cmd ".claude/hooks/${name}-wrapper.sh" \
+      --arg cmd "\"\${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/${name}-wrapper.sh\"" \
       --arg matcher "$matcher" \
       '{matcher: $matcher, hooks: [{type: "command", command: ("bash " + $cmd)}]}')"
 

@@ -59,6 +59,38 @@ EOF
   [[ -f "$dst/.claude/settings.json" ]] || { echo "settings.json missing"; result=1; }
   grep -q "PreToolUse" "$dst/.claude/settings.json" || { echo "PreToolUse not in settings"; result=1; }
   grep -q "Edit|Write" "$dst/.claude/settings.json" || { echo "matcher missing"; result=1; }
+  jq -e '.hooks.PreToolUse[0].hooks[0].command == "bash \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/protect-wrapper.sh\""' "$dst/.claude/settings.json" >/dev/null \
+    || { echo "hook command should use quoted CLAUDE_PROJECT_DIR"; cat "$dst/.claude/settings.json"; result=1; }
+  rm -rf "$src" "$dst"
+  return $result
+}
+
+test_translate_hooks_runs_from_subdirectory() {
+  local src; src="$(mktemp -d)"
+  local dst; dst="$(mktemp -d)"
+  local vault="$dst/My Vault"
+  mkdir -p "$src/hooks" "$vault/01-Projects/sub"
+  cat > "$src/hooks/protect.hook.yaml" <<'EOF'
+name: protect
+script: protect.sh
+triggers:
+  - event: before-tool-use
+    match-tool: [write]
+EOF
+  cat > "$src/hooks/protect.sh" <<'EOF'
+#!/usr/bin/env bash
+cat >/dev/null
+echo "HOOK_OK"
+EOF
+  adapter_translate_hooks "$src/hooks" "$vault"
+  local cmd; cmd="$(jq -r '.hooks.PreToolUse[0].hooks[0].command' "$vault/.claude/settings.json")"
+  local out result=0
+  # Run the generated command from a nested subdirectory with CLAUDE_PROJECT_DIR set
+  out="$(cd "$vault/01-Projects/sub" && CLAUDE_PROJECT_DIR="$vault" bash -c "$cmd" <<< '{"tool_name":"Write","tool_input":{}}')"
+  [[ "$out" == "HOOK_OK" ]] || { echo "hook failed from subdir (got: $out)"; result=1; }
+  # Also verify fallback to . when CLAUDE_PROJECT_DIR is unset at vault root
+  out="$(cd "$vault" && env -u CLAUDE_PROJECT_DIR bash -c "$cmd" <<< '{"tool_name":"Write","tool_input":{}}')"
+  [[ "$out" == "HOOK_OK" ]] || { echo "hook failed with fallback at vault root (got: $out)"; result=1; }
   rm -rf "$src" "$dst"
   return $result
 }
