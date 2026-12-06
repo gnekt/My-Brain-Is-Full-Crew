@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "cases": [
+    { "skill": "contact-sync", "lang": "en", "prompt": "Please sync contact for Marco Rossi" },
+    { "skill": "contact-sync", "lang": "it", "prompt": "Puoi fare aggiungi ai contatti per Laura?" },
+    { "skill": "create-agent", "lang": "en", "prompt": "I want to create a new agent for tracking expenses" },
+    { "skill": "create-agent", "lang": "it", "prompt": "Aiutami: crea un nuovo agente per le letture" },
+    { "skill": "deadline-radar", "lang": "en", "prompt": "Run deadline radar for my upcoming week" },
+    { "skill": "deadline-radar", "lang": "it", "prompt": "Mostrami le mie scadenze di questa settimana" },
+    { "skill": "deep-clean", "lang": "en", "prompt": "Let's do a deep clean of the vault" },
+    { "skill": "deep-clean", "lang": "it", "prompt": "Serve una pulizia profonda, il vault è un disastro" },
+    { "skill": "defrag", "lang": "en", "prompt": "Time to defragment the vault" },
+    { "skill": "defrag", "lang": "it", "prompt": "Facciamo il defrag settimanale e riorganizza il vault" },
+    { "skill": "email-triage", "lang": "en", "prompt": "Can you check my email and see if there is anything urgent?" },
+    { "skill": "email-triage", "lang": "it", "prompt": "Controlla le email e dimmi se ci sono email urgenti" },
+    { "skill": "inbox-triage", "lang": "en", "prompt": "Please triage the inbox and sort my notes" },
+    { "skill": "inbox-triage", "lang": "it", "prompt": "Smista l'inbox e ordina le note di oggi" },
+    { "skill": "manage-agent", "lang": "en", "prompt": "Show my agents so I can update agent settings" },
+    { "skill": "manage-agent", "lang": "it", "prompt": "Mostra i miei agenti, vorrei modifica il mio agente" },
+    { "skill": "meeting-prep", "lang": "en", "prompt": "Run meeting prep for tomorrow's sync" },
+    { "skill": "meeting-prep", "lang": "it", "prompt": "Prepara la riunione con il team di domani" },
+    { "skill": "onboarding", "lang": "en", "prompt": "Let's initialize the vault from scratch" },
+    { "skill": "onboarding", "lang": "it", "prompt": "Inizializza il vault per la prima volta" },
+    { "skill": "tag-garden", "lang": "en", "prompt": "Run tag garden and clean up tags" },
+    { "skill": "tag-garden", "lang": "it", "prompt": "Facciamo una pulizia tag del vault" },
+    { "skill": "transcribe", "lang": "en", "prompt": "I have a recording from today's lecture, please transcribe it" },
+    { "skill": "transcribe", "lang": "it", "prompt": "Ho una registrazione della riunione, trascrivi tutto" },
+    { "skill": "vault-audit", "lang": "en", "prompt": "Run a full audit and check the vault health" },
+    { "skill": "vault-audit", "lang": "it", "prompt": "Facciamo la revisione settimanale e controlla il vault" },
+    { "skill": "weekly-agenda", "lang": "en", "prompt": "Build my weekly agenda and plan my week" },
+    { "skill": "weekly-agenda", "lang": "it", "prompt": "Genera la mia agenda settimanale" },
+
+    { "skill": null, "lang": "en", "prompt": "What is the capital of France?" },
+    { "skill": null, "lang": "it", "prompt": "Spiegami cos'è un albero binario di ricerca" },
+    { "skill": null, "lang": "en", "prompt": "Write a Python function to reverse a string" },
+    { "skill": null, "lang": "it", "prompt": "Che tempo fa domani a Roma?" }
+  ]
+}
