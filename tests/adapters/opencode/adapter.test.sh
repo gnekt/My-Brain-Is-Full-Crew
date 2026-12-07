@@ -512,7 +512,7 @@ test_oc_agent_model_kept_without_auth_store_when_key_in_env() {
   return $result
 }
 
-# Ollama-only setup (issue #19): no auth store and no Anthropic key.
+# An install that uses only Ollama (issue #19) has neither an auth store nor ANTHROPIC_API_KEY.
 test_oc_agent_model_dropped_without_auth_store_or_key() {
   local src dst result=0
   src="$(_oc_agent_fixture high)"
