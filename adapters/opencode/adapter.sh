@@ -80,8 +80,12 @@ oc_model_to_provider() {
 # and OpenCode refuses to start the subagent with "Model unavailable" before it
 # reads a single line of the prompt. Dropping the line makes the agent inherit
 # the session model, which always works.
+oc_auth_file() {
+  echo "${OPENCODE_AUTH_FILE:-$HOME/.local/share/opencode/auth.json}"
+}
+
 oc_configured_providers() {
-  local auth="${OPENCODE_AUTH_FILE:-$HOME/.local/share/opencode/auth.json}"
+  local auth; auth="$(oc_auth_file)"
   [[ -f "$auth" ]] || return 0
   if command -v jq >/dev/null 2>&1; then
     jq -r 'keys[]' "$auth" 2>/dev/null && return 0
@@ -91,10 +95,19 @@ oc_configured_providers() {
 }
 
 # True when a qualified "provider/model" id points at a provider this install
-# does not have credentials for. Returns false when the provider list is
-# unknown, so an unreadable auth store never silently unpins every agent.
+# does not have credentials for. When the auth store exists but lists no
+# provider it returns false because an unreadable store must never silently
+# unpin every agent.
 oc_model_unavailable() {
   local qualified="$1" provider="${1%%/*}" known
+  # Without an auth store OpenCode reaches Anthropic only through
+  # ANTHROPIC_API_KEY. A user who runs local models with Ollama never calls
+  # `opencode auth login`: keeping the anthropic pin there would make every
+  # subagent fail with "Model unavailable" (issue #19).
+  if [[ ! -f "$(oc_auth_file)" ]]; then
+    [[ "$provider" == "anthropic" && -n "${ANTHROPIC_API_KEY:-}" ]] && return 1
+    return 0
+  fi
   known="$(oc_configured_providers)"
   [[ -n "$known" ]] || return 1
   printf '%s\n' "$known" | grep -qxF "$provider" && return 1

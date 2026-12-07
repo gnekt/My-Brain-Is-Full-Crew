@@ -4,11 +4,12 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 source "$ROOT/adapters/lib.sh"
 source "$ROOT/adapters/opencode/adapter.sh"
 
-# Keep model-resolution tests hermetic: an absent auth store means "cannot
-# determine", which preserves the legacy anthropic mapping. Tests that need
-# credentials point OPENCODE_AUTH_FILE at their own fixture instead of relying
-# on whoever runs the suite.
+# Keep model-resolution tests hermetic: with an absent auth store the adapter
+# keeps the anthropic mapping only when ANTHROPIC_API_KEY is set. Tests that need
+# other credentials point OPENCODE_AUTH_FILE at their own fixture instead of
+# relying on whoever runs the suite.
 export OPENCODE_AUTH_FILE="${TMPDIR:-/tmp}/mbifc-opencode-test-no-auth.json"
+export ANTHROPIC_API_KEY="test-key"
 
 test_oc_translate_dispatcher_renames_to_agents_md() {
   local src; src="$(mktemp -d)"
@@ -496,15 +497,32 @@ test_oc_agent_model_kept_when_provider_configured() {
   return $result
 }
 
-test_oc_agent_model_kept_when_auth_store_unknown() {
+test_oc_agent_model_kept_without_auth_store_when_key_in_env() {
   local src dst result=0
   src="$(_oc_agent_fixture high)"
   dst="$(mktemp -d)"
 
-  OPENCODE_AUTH_FILE="$dst/absent-auth.json" adapter_translate_agents "$src/agents" "$dst" 2>/dev/null
+  OPENCODE_AUTH_FILE="$dst/absent-auth.json" ANTHROPIC_API_KEY="x" \
+    adapter_translate_agents "$src/agents" "$dst" 2>/dev/null
   local out="$dst/.opencode/agents/scribe.md"
   grep -q '^model: anthropic/claude-opus-4-5' "$out" \
-    || { echo "unreadable auth store must not unpin every agent"; cat "$out"; result=1; }
+    || { echo "ANTHROPIC_API_KEY must keep the anthropic pin"; cat "$out"; result=1; }
+
+  rm -rf "$src" "$dst"
+  return $result
+}
+
+# Ollama-only setup (issue #19): no auth store and no Anthropic key.
+test_oc_agent_model_dropped_without_auth_store_or_key() {
+  local src dst result=0
+  src="$(_oc_agent_fixture high)"
+  dst="$(mktemp -d)"
+
+  OPENCODE_AUTH_FILE="$dst/absent-auth.json" ANTHROPIC_API_KEY="" \
+    adapter_translate_agents "$src/agents" "$dst" 2>/dev/null
+  local out="$dst/.opencode/agents/scribe.md"
+  grep -q '^model:' "$out" \
+    && { echo "agent must inherit the session model"; cat "$out"; result=1; }
 
   rm -rf "$src" "$dst"
   return $result

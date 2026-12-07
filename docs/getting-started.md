@@ -70,7 +70,7 @@ Install one of the following:
 |----------|---------|-------------|
 | **Claude Code** | [claude.ai/code](https://claude.ai/code) | Claude Pro, Max, or Team |
 | **Antigravity CLI** | [antigravity.google](https://antigravity.google) | Google account |
-| **OpenCode** | [opencode.ai](https://opencode.ai) | Varies by provider |
+| **OpenCode** | [opencode.ai](https://opencode.ai) | Varies by provider (none for [local models with Ollama](local-llms.md)) |
 | **Codex CLI** | `npm i -g @openai/codex` | OpenAI account |
 
 Claude Code works as both CLI and Desktop app (Cowork). The Crew works on all four supported platforms.
