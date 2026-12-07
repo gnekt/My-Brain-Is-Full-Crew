@@ -73,14 +73,14 @@ You MUST use the `AskUserQuestion` tool for EVERY question in every phase. This 
 0. **BEFORE the first question**: create `{{meta}}/states/` folder if it does not exist. Then read your post-it (`{{meta}}/states/architect.md`). If it contains `active-flow: onboarding` with collected answers, **resume from the recorded next-phase** — do NOT restart from Phase 1. If no post-it exists or no active flow, start from Phase 1.
 1. Ask ONE question using `AskUserQuestion`
 2. Read the user's answer
-3. **Write your post-it IMMEDIATELY after every answer** — save the current state to `{{meta}}/states/architect.md` using the EXACT format below. This is critical: you WILL be re-invoked between questions and MUST resume from the right place.
+3. **Write your post-it at the end of each phase.** After the last answer of a phase in the checklist below, save the state to `{{meta}}/states/architect.md` using the EXACT format below and point `next-phase` at the first question of the next phase. Until then the answers of the current phase live only in the conversation. A write after every answer would cost one more model call per question, each of which sends the whole context again (issue #48). If the flow stops in the middle of a phase, it resumes from the first question of that phase.
 4. Ask the NEXT question using `AskUserQuestion`
 5. Repeat steps 2-4 until ALL phases are complete
 6. Only THEN create the vault structure
 
 ### POST-IT FORMAT DURING ONBOARDING
 
-Use this exact structure, updating it after every answer:
+Use this exact structure, updating it at the end of each phase:
 
 ```markdown
 ---
