@@ -9,3 +9,8 @@ servers:
     url: "https://gcal.mcp.claude.com/mcp"
     env: {}
     exclude: []
+  - name: Floo
+    type: http
+    url: "https://api.getfloo.com/mcp"
+    env: {}
+    exclude: []

@@ -117,6 +117,7 @@ On Windows, Codex CLI is best run inside WSL (see [docs/codex-cli.md](docs/codex
 
 - **Email and calendar (optional)**: Postman uses [Google Workspace CLI](docs/gws-setup-guide.md) (`gws`) for Gmail and Google Calendar, [Hey CLI](https://github.com/basecamp/hey-cli) (`hey`) for Hey.com or read-only MCP connectors installed by `launchme.sh`. All other agents work locally with no external accounts.
 - **Apple Contacts (optional, macOS)**: `/contact-sync` uses `@griches/apple-contacts-mcp` in the MCP config of your platform.
+- **Floo (optional)**: the Floo MCP server in `mcp/servers.yaml` lets the crew's agents build and run production web apps on [Floo](https://getfloo.com/docs/guides/mcp): hosting, Postgres, auth, scheduled jobs and storage, managed through MCP. It connects over Streamable HTTP at `https://api.getfloo.com/mcp` and authenticates with OAuth or an `Authorization: Bearer` header using your Floo API key (`FLOO_KEY`). Remove the `Floo` entry from `mcp/servers.yaml` if you do not use it.
 - **Mobile access (Claude Code)**: control your local vault from your phone through Claude Code Remote Control ([docs/mobile-access.md](docs/mobile-access.md)).
 - **Updating**:
 
