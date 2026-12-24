@@ -100,9 +100,9 @@ One source tree (`agents/`, `skills/`, `hooks/`, `mcp/`, `references/`, `DISPATC
 | **Claude Code** (CLI & Desktop) | Claude Haiku, Sonnet and Opus | `bash scripts/launchme.sh --platform claude-code` | `.claude/` | `CLAUDE.md` |
 | **Antigravity CLI** (`agy`) | Gemini Flash and Pro | `bash scripts/launchme.sh --platform antigravity-cli` | `.agents/plugins/mbif-crew/` | `rules/AGENTS.md` |
 | **OpenCode** | Claude Haiku, Sonnet and Opus or the model of the session from any provider | `bash scripts/launchme.sh --platform opencode` | `.opencode/` | `AGENTS.md` |
-| **Codex CLI** | GPT-5.5 | `bash scripts/launchme.sh --platform codex-cli` | `.codex/` + `.agents/skills/` | `AGENTS.md` |
+| **Codex CLI** | The model of the Codex session | `bash scripts/launchme.sh --platform codex-cli` | `.codex/` + `.agents/skills/` | `AGENTS.md` |
 
-Each agent declares a tier (`low`, `mid` or `high`) that the adapter of the platform maps to one of the models of this table. To keep the content of your notes on your machine, run the Crew in OpenCode on a local model served by Ollama (see [docs/local-llms.md](docs/local-llms.md)).
+Each agent declares a tier (`low`, `mid` or `high`) that the adapter of the platform maps to one of the models of this table. On Codex CLI a tier chooses only the reasoning effort. To keep the content of your notes on your machine, run the Crew on a local model in Claude Code, Codex CLI or OpenCode (see [docs/local-llms.md](docs/local-llms.md)).
 
 On Windows, Codex CLI is best run inside WSL (see [docs/codex-cli.md](docs/codex-cli.md) and [docs/codex-migration.md](docs/codex-migration.md)).
 
