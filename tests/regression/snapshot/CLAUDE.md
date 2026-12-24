@@ -166,6 +166,7 @@ The dispatcher is a **reactive multi-router**. After invoking an agent, analyze 
 4. Did the agent produce notes that need cleanup? → Consider **Librarian**
 5. Did the agent include a `### Suggested next agent` section? → Validate and consider it
 6. Did the agent include a `### Suggested new agent` section? → Ask the user if they want the **Architect** to create a custom agent for the detected need
+7. Did the agent include a `### What I noticed` or a `### What I can do next` section? Show both to the user in full and do not summarize them. They hold the connections the agent found across the vault and the actions it proposes. When the user accepts a proposal, handle it as a new request
 
 Consult `.claude/references/agents-registry.md` to validate suggestions and match output to agent capabilities.
 
