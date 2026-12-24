@@ -171,7 +171,7 @@ Every agent has a personal post-it file at `Meta/states/{agent-name}.md`. This p
 - **Overwrites previous** — each execution replaces the previous post-it (it is not a log)
 - **Max 30 lines** — agents must keep the body under 30 lines to prevent bloat
 - **Read at start** — agents read their post-it at the start of execution for context
-- **Private** — the dispatcher does not read or write agent post-its. Only the owning agent touches its own file
+- **One writer, many readers**: only the owning agent writes its post-it. Other agents may read it to learn what happened since their own last run (see [Situation, Connections and Initiative](#situation-connections-and-initiative)). The dispatcher neither reads nor writes post-its
 - **Multi-step flows** — agents that run multi-step conversations (e.g., Architect onboarding) use the post-it to track their current phase and collected answers, so they can resume on re-invocation
 
 ### Format
@@ -228,6 +228,69 @@ related_areas: [Area or Project Name]
 1. **Public notes**: Scribe generates `summary`, `topics`, and `related_areas` when creating a new note; Librarian backfills missing summaries in batches for existing notes.
 2. **Private notes (strict privacy boundary)**: any note with `private: true` in frontmatter (or inside a folder marked private in `Meta/vault-structure.md`) MUST **never** receive an LLM-generated summary, and agents must never read its body to infer metadata. Its `summary` is written manually by the user or left blank.
 3. **Metadata-first search**: Seeker queries `summary`, `topics`, `related_areas`, `tags`, and `type` first, ranking metadata matches ahead of full-text body fallback. For private notes, Seeker matches only filename, `tags`, and any user-written `summary`.
+
+---
+
+## Situation, Connections and Initiative
+
+A note rarely concerns one agent only. A meeting note holds a deadline, a person and a decision. Each of the three matters to a different agent. Every agent and skill of the Crew therefore does five things beyond the task it received. The parts that do not depend on the agent have the same wording in every agent file.
+
+### 1. Read the situation
+
+Before acting, an agent reads:
+
+1. `Meta/user-profile.md`
+2. its own post-it
+3. the rows of `Meta/agent-log.md` added since the `last-run` of its post-it (the last 20 rows on a first run)
+4. the post-its of the agents its work depends on, which its own file names
+
+The agent then decides how to proceed from what it read. A fixed sequence of steps fits a vault where nothing happened since the last run, which is rarely the case.
+
+### 2. Connect
+
+For each note it handles, an agent looks for the same people, projects, dates and topics in the rest of the vault. It queries the `summary`, `topics`, `related_areas`, `tags` and `type` fields first and reads bodies only for the notes that match. The agent keeps at most five connections per note and gives the reason of each one.
+
+The privacy boundary of the smart summaries applies to this search. An agent does not read the body of a private note (`private: true` or inside a private folder) to find a connection. It matches a private note only by filename, `tags` and a `summary` written by the user.
+
+### 3. Watch for signals
+
+While it reads notes, an agent watches for six signals even when they are outside its task:
+
+| Signal | Example |
+|---|---|
+| A date or a deadline | "Send the draft by Friday" in a meeting note |
+| A commitment made to a person | "I will call Marta about the contract" |
+| A person without a note | A name that recurs and has no file in the people folder |
+| Two notes that contradict each other | Two different dates for the same delivery |
+| A topic that recurs | The fourth note about the same supplier in two weeks |
+| An open question that another note answers | "Which license do we need?" asked in March and answered in a note of April |
+
+Each agent file says what that agent does with each signal.
+
+### 4. Act alone only on what is easy to undo
+
+Without asking the user, an agent may do four things outside its task:
+
+1. add a wikilink to a note
+2. add an entry to a MOC
+3. add a tag that `Meta/tag-taxonomy.md` already holds
+4. create a missing subfolder inside an existing area or project
+
+Each of these actions gets a row in `Meta/agent-log.md` with its confidence (see [Confidence, Action Log & Rollback Protocol](#confidence-action-log--rollback-protocol)). Everything else is a proposal to the user: creating, moving, renaming, merging or archiving a note outside the task, changing the structure of the vault and anything that leaves the vault. The low-confidence gate still holds and an agent does not link or build on a note with `confidence: low`.
+
+### 5. Close with what was noticed and what is proposed
+
+An agent ends its output with these two sections, before any `### Suggested next agent`:
+
+```markdown
+### What I noticed
+- {connection or signal} ({the notes that show it})
+
+### What I can do next
+- {action}: {what it changes}
+```
+
+A section with nothing to say is left out. Each item takes one line. The dispatcher relays both sections to the user in full and treats the answer of the user to a proposal as a new request.
 
 ---
 
