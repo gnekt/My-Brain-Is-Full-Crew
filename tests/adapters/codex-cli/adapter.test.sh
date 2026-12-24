@@ -263,6 +263,12 @@ test_cc_translate_skills_rewrites_high_risk_real_skills_for_codex() {
     || { echo 'create-agent skill should target .codex/agents/{name}.toml'; result=1; }
   grep -q '\.codex/agents/{name}\.toml' "$manage_agent" \
     || { echo 'manage-agent skill should target .codex/agents/{name}.toml'; result=1; }
+  # The onboarding asks its questions one at a time as well: without these two
+  # checks a reworded skill would silently keep the tool name Codex lacks.
+  grep -qi 'ask one direct plain-text question' "$onboarding" \
+    || { echo 'onboarding skill should use direct-chat question wording'; result=1; }
+  grep -qi 'wait for the user.s reply before continuing' "$onboarding" \
+    || { echo 'onboarding skill should tell Codex to wait for the user reply'; result=1; }
   grep -qi 'ask one direct plain-text question' "$create_agent" \
     || { echo 'create-agent skill should use direct-chat question wording'; result=1; }
   grep -qi 'wait for the user.s reply before continuing' "$create_agent" \
