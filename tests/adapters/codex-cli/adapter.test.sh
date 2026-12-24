@@ -25,13 +25,13 @@ _python_cmd() {
 # Model mapping tests
 # ---------------------------------------------------------------------------
 
-test_cc_model_mapping_uses_gpt55_with_requested_reasoning() {
+test_cc_model_mapping_leaves_tiers_without_model_and_keeps_reasoning() {
   local result=0
-  [[ "$(_cc_model_to_codex "high")" == "gpt-5.5" ]] || { echo "high tier model mapping failed"; result=1; }
+  [[ -z "$(_cc_model_to_codex "high")" ]] || { echo "high tier should name no model"; result=1; }
   [[ "$(_cc_model_reasoning_effort "high")" == "high" ]] || { echo "high tier reasoning mapping failed"; result=1; }
-  [[ "$(_cc_model_to_codex "mid")" == "gpt-5.5" ]] || { echo "mid tier model mapping failed"; result=1; }
+  [[ -z "$(_cc_model_to_codex "mid")" ]] || { echo "mid tier should name no model"; result=1; }
   [[ "$(_cc_model_reasoning_effort "mid")" == "low" ]] || { echo "mid tier reasoning mapping failed"; result=1; }
-  [[ "$(_cc_model_to_codex "low")" == "gpt-5.5" ]] || { echo "low tier model mapping failed"; result=1; }
+  [[ -z "$(_cc_model_to_codex "low")" ]] || { echo "low tier should name no model"; result=1; }
   [[ "$(_cc_model_reasoning_effort "low")" == "low" ]] || { echo "low tier reasoning mapping failed"; result=1; }
   [[ "$(_cc_model_to_codex "gpt-5.4")" == "gpt-5.5" ]] || { echo "legacy gpt-5.4 model mapping failed"; result=1; }
   [[ "$(_cc_model_reasoning_effort "gpt-5.4")" == "high" ]] || { echo "legacy gpt-5.4 reasoning mapping failed"; result=1; }
@@ -865,7 +865,9 @@ test_cc_translate_agent_toml_supports_crlf_frontmatter() {
   local toml_file="$dst/.codex/agents/myagent.toml"
   [[ -f "$toml_file" ]] || { echo "myagent.toml not created"; result=1; return $result; }
   grep -q '^name = "myagent"$' "$toml_file" || { echo "name not parsed from CRLF frontmatter"; result=1; }
-  grep -q '^model = "gpt-5.5"$' "$toml_file" || { echo "model not mapped from CRLF frontmatter"; result=1; }
+  # `model: low` is a tier: no model line and the reasoning line below proves
+  # that the value was read without its carriage return.
+  ! grep -q '^model = ' "$toml_file" || { echo "tier from CRLF frontmatter should give no model line"; result=1; }
   grep -q '^model_reasoning_effort = "low"$' "$toml_file" || { echo "reasoning not mapped from CRLF frontmatter"; result=1; }
   grep -q 'First line of description' "$toml_file" || { echo "description missing first CRLF line"; result=1; }
   grep -q 'across line endings' "$toml_file" || { echo "description missing continuation CRLF line"; result=1; }
@@ -1115,7 +1117,8 @@ test_cc_adapter_build_real_agent_corpus_has_required_fields_and_metadata() {
     content="$(cat "$file")"
     [[ "$content" == *'name = "'* ]] || { echo "name field missing in $agent.toml"; result=1; }
     [[ "$content" == *'description = "'* ]] || { echo "description field missing in $agent.toml"; result=1; }
-    [[ "$content" == *'model = "'* ]] || { echo "model field missing in $agent.toml"; result=1; }
+    # Every shipped agent declares a tier, so none names a model (issue #64).
+    ! grep -q '^model = ' "$file" || { echo "unexpected model line in $agent.toml"; result=1; }
     [[ "$content" == *'model_reasoning_effort = "'* ]] || { echo "model_reasoning_effort missing in $agent.toml"; result=1; }
     [[ "$content" == *'sandbox_mode = "'* ]] || { echo "sandbox_mode missing in $agent.toml"; result=1; }
     [[ "$content" == *'developer_instructions = '* ]] || { echo "developer_instructions missing in $agent.toml"; result=1; }
@@ -1133,12 +1136,14 @@ test_cc_adapter_build_real_agent_corpus_has_required_fields_and_metadata() {
     || { echo 'postman.toml should be workspace-write'; result=1; }
   grep -q '^sandbox_mode = "workspace-write"$' "$dst/.codex/agents/architect.toml" \
     || { echo 'architect.toml should be workspace-write'; result=1; }
-  grep -q '^model = "gpt-5.5"$' "$dst/.codex/agents/architect.toml" \
-    || { echo 'architect.toml should map to gpt-5.5'; result=1; }
+  # A tier agent names no model and runs on the model of the session, which
+  # is a local model under codex --oss (issue #64).
+  ! grep -q '^model = ' "$dst/.codex/agents/architect.toml" \
+    || { echo 'architect.toml should have no model line'; result=1; }
   grep -q '^model_reasoning_effort = "high"$' "$dst/.codex/agents/architect.toml" \
     || { echo 'architect.toml should map to high reasoning effort'; result=1; }
-  grep -q '^model = "gpt-5.5"$' "$dst/.codex/agents/scribe.toml" \
-    || { echo 'scribe.toml should map to gpt-5.5'; result=1; }
+  ! grep -q '^model = ' "$dst/.codex/agents/scribe.toml" \
+    || { echo 'scribe.toml should have no model line'; result=1; }
   grep -q '^model_reasoning_effort = "low"$' "$dst/.codex/agents/scribe.toml" \
     || { echo 'scribe.toml should map to low reasoning effort'; result=1; }
 

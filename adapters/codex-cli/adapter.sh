@@ -539,13 +539,16 @@ _cc_toml_escape_dquote_string() {
 }
 
 # _cc_model_to_codex <model>
-# Maps the source model tier into a Codex model id.
+# Maps the source model into a Codex model id. A tier gives an empty id.
 _cc_model_to_codex() {
   local model="$1"
   case "$model" in
     gpt-5.4|gpt-5.4-mini|gpt-5.3-codex-spark) echo "gpt-5.5" ;;
     */*|gpt-*) echo "$model" ;;
-    low|mid|high) echo "gpt-5.5" ;;
+    # A tier names no model and Codex then runs the agent on the model of the
+    # session. A fixed cloud id here would make every agent fail on a local
+    # provider (codex --oss), which does not serve it (issue #64).
+    low|mid|high) echo "" ;;
     *)         echo "$model" ;;
   esac
 }
@@ -627,7 +630,10 @@ adapter_translate_agent_toml() {
     {
       printf 'name = "%s"\n' "$(_cc_toml_escape_dquote_string "$name")"
       printf 'description = "%s"\n' "$desc_escaped"
-      printf 'model = "%s"\n' "$(_cc_toml_escape_dquote_string "$model")"
+      # A tier agent gets no model line and inherits the model of the session.
+      if [[ -n "$model" ]]; then
+        printf 'model = "%s"\n' "$(_cc_toml_escape_dquote_string "$model")"
+      fi
       printf 'model_reasoning_effort = "%s"\n' "$model_reasoning_effort"
       printf 'sandbox_mode = "%s"\n' "$sandbox_mode"
       printf 'developer_instructions = """\n'
@@ -639,7 +645,10 @@ adapter_translate_agent_toml() {
     {
       printf 'name = "%s"\n' "$(_cc_toml_escape_dquote_string "$name")"
       printf 'description = "%s"\n' "$desc_escaped"
-      printf 'model = "%s"\n' "$(_cc_toml_escape_dquote_string "$model")"
+      # A tier agent gets no model line and inherits the model of the session.
+      if [[ -n "$model" ]]; then
+        printf 'model = "%s"\n' "$(_cc_toml_escape_dquote_string "$model")"
+      fi
       printf 'model_reasoning_effort = "%s"\n' "$model_reasoning_effort"
       printf 'sandbox_mode = "%s"\n' "$sandbox_mode"
       printf "developer_instructions = '''\n"
