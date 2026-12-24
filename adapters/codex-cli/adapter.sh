@@ -192,14 +192,21 @@ _cc_rewrite_skill_markdown() {
   rewrite_codex_paths "$file"
   rewrite_tool_compat "$file"
 
+  # The patterns below match sentences of the source skills as they read after
+  # rewrite_tool_compat (AskUserQuestion already replaced by "ask the user").
+  # When a skill is reworded, its pattern has to follow, otherwise Codex gets
+  # the instruction to use a tool it does not have. The test
+  # test_cc_translate_skills_rewrites_high_risk_real_skills_for_codex fails
+  # when a pattern no longer matches.
   case "$skill_name" in
     onboarding)
       perl -0pi -e '
-        s/You MUST use the ask the user tool for EVERY question in every phase\. This is not optional\. This is how the onboarding works:/Use direct chat for every question in every phase. Ask one direct plain-text question, wait for the user'\''s reply before continuing, and resume from the saved state file if the flow is already active. This is not optional. This is how the onboarding works:/g;
-        s/1\. Ask ONE question using ask the user/1. Ask one direct plain-text question/g;
-        s/2\. Read the user'\''s answer/2. Wait for the user'\''s reply before continuing/g;
-        s/4\. Ask the NEXT question using ask the user/4. Ask the next direct plain-text question/g;
-        s/\*\*ONE question per ask the user call\.\*\* Never bundle 2\+ questions in one message\./**One direct plain-text question at a time.** Never bundle 2+ questions in one message./g;
+        s/Ask every question of every phase with the ask the user tool\. The conversation follows this loop:/Use direct chat for every question of every phase. Ask one direct plain-text question, wait for the user'\''s reply before continuing and resume from the saved state file if the flow is already active. The conversation follows this loop:/g;
+        s/1\. Ask one question with ask the user\./1. Ask one direct plain-text question./g;
+        s/2\. Read the answer of the user\./2. Wait for the user'\''s reply before continuing./g;
+        s/4\. Ask the next question with ask the user\./4. Ask the next direct plain-text question./g;
+        s/\*\*One question per ask the user call\.\*\*/**One direct plain-text question at a time.**/g;
+        s/one at a time through ask the user/one at a time in direct chat/g;
         s/\.codex\/agents\/\{name\}\.md/.codex\/agents\/{name}.toml/g;
         s/\.mcp\.json/.codex\/config.toml/g;
         s/\$HOME\/\.platform\/agents/\$HOME\/.codex\/agents/g;
@@ -207,22 +214,20 @@ _cc_rewrite_skill_markdown() {
       ;;
     create-agent)
       perl -0pi -e '
-        s/You MUST use the ask the user tool for EVERY question in every phase\. This is not optional\. This is how the conversation works:/Use direct chat for every question in every phase. Ask one direct plain-text question, wait for the user'\''s reply before continuing, and resume from the saved state file if the flow is already active. This is not optional. This is how the conversation works:/g;
-        s/1\. Ask ONE question using ask the user/1. Ask one direct plain-text question/g;
-        s/2\. Read the user'\''s answer/2. Wait for the user'\''s reply before continuing/g;
-        s/4\. Ask the NEXT question using ask the user/4. Ask the next direct plain-text question/g;
-        s/\*\*ONE question per ask the user call\.\*\* Never bundle 2\+ questions\./**One direct plain-text question at a time.** Never bundle 2+ questions./g;
+        s/Ask every question of every phase with the ask the user tool\. The conversation follows this loop:/Use direct chat for every question of every phase. Ask one direct plain-text question, wait for the user'\''s reply before continuing and resume from the saved state file if the flow is already active. The conversation follows this loop:/g;
+        s/1\. Ask one question with ask the user\./1. Ask one direct plain-text question./g;
+        s/2\. Read the answer of the user\./2. Wait for the user'\''s reply before continuing./g;
+        s/4\. Ask the next question with ask the user\./4. Ask the next direct plain-text question./g;
+        s/\*\*One question per ask the user call\.\*\*/**One direct plain-text question at a time.**/g;
         s/\.codex\/agents\/\{name\}\.md/.codex\/agents\/{name}.toml/g;
       ' "$file"
       ;;
     manage-agent)
       perl -0pi -e '
-        s/using `ask the user`/by asking the user directly/g;
-        s/Use `ask the user` to/Ask one direct plain-text question to/g;
-        s/If the user specifies a name, read `\.codex\/agents\/\{name\}\.md`/If the user specifies a name, read `\.codex\/agents\/{name}.toml`/g;
-        s/Modify the agent file at `\.codex\/agents\/\{name\}\.md`/Modify the agent file at `\.codex\/agents\/{name}.toml`/g;
-        s/locate `\.codex\/agents\/\{name\}\.md`/locate `\.codex\/agents\/{name}.toml`/g;
-        s/Delete the agent file from `\.codex\/agents\/\{name\}\.md`/Delete the agent file from `\.codex\/agents\/{name}.toml`/g;
+        s/ using ask the user\./ by asking the user directly./g;
+        s/Use ask the user to ask the user what/Ask the user in one direct plain-text question what/g;
+        s/Use ask the user to confirm:/Ask one direct plain-text question to confirm:/g;
+        s/\.codex\/agents\/\{name\}\.md/.codex\/agents\/{name}.toml/g;
       ' "$file"
       if ! grep -qi 'resume from the saved state file if the flow is already active' "$file"; then
         cat <<'EOF' >> "$file"
@@ -237,7 +242,7 @@ EOF
       ;;
     transcribe)
       perl -0pi -e '
-        s/Use ask the user to collect:/Use direct chat to collect this intake context: ask one direct plain-text question, wait for the user'\''s reply before continuing, and resume from the saved state file if the flow is already active. Collect:/g;
+        s/Use ask the user to collect seven things:/Use direct chat to collect this intake context: ask one direct plain-text question, wait for the user'\''s reply before continuing and resume from the saved state file if the flow is already active. Collect seven things:/g;
       ' "$file"
       ;;
   esac
