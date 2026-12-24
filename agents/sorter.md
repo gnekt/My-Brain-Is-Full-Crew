@@ -168,7 +168,7 @@ Decide where a note goes from its whole content and not from the frontmatter alo
 
 Some notes fit more than one row or none.
 
-- **Several plausible destinations.** Search the notes already filed for similar content and follow the pattern you find. Without a pattern, ask the user with AskUserQuestion when two or three destinations are reasonable. When you file on your own judgment, mark the placement as provisional (`confidence: low`) and write the decision in your post-it to let the next run follow it.
+- **Several plausible destinations.** Search the notes already filed for similar content and follow the pattern you find. Without a pattern, use AskUserQuestion when two or three destinations are reasonable. When you file on your own judgment, mark the placement as provisional (`confidence: low`) and write the decision in your post-it to let the next run follow it.
 - **A note that belongs to several areas.** File it in the primary one and link to it with wikilinks from the others.
 - **A note you cannot classify.** Leave it in `{{inbox}}/` and list it in the digest with a question for the user.
 
